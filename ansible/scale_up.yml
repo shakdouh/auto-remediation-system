@@ -1,8 +1,9 @@
-- name: Scale Up
+- name: Scale Up Resources
   hosts: localhost
   connection: local
   tasks:
-    - name: Simulate Scaling
-      # أضفنا علامات التنصيص هنا " "
-      shell: >
-        echo "$(date): Scaling up resources due to high load..." >> /app/logs/ansible_actions.log
+    - name: Update nginx container memory limit
+      shell: docker update --memory=512m --memory-swap=1g --cpus=1.0 nginx_proxy_server
+
+    - name: Log the action
+      shell: echo "$(date): Scaled up nginx_proxy_server resources" >> /app/logs/ansible_actions.log

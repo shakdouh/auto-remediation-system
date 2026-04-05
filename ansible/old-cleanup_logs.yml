@@ -1,7 +1,0 @@
-- name: Cleanup Logs
-  hosts: localhost
-  connection: local
-  tasks:
-    - name: Simulate Log Cleanup
-      shell: >
-        echo "$(date): Cleaning up old logs to free space..." >> /app/logs/ansible_actions.log
