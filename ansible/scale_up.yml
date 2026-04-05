@@ -1,0 +1,8 @@
+- name: Scale Up
+  hosts: localhost
+  connection: local
+  tasks:
+    - name: Simulate Scaling
+      # أضفنا علامات التنصيص هنا " "
+      shell: >
+        echo "$(date): Scaling up resources due to high load..." >> /app/logs/ansible_actions.log

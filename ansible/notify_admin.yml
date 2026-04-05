@@ -1,0 +1,7 @@
+- name: notify admin
+  hosts: localhost
+  connection: local
+  tasks:
+    - name: simulate notify the admin
+      shell: >
+        echo "$(date): notifing the admin..." >> /app/logs/ansible_actions.log

@@ -1,0 +1,7 @@
+- name: Clear_cache
+  hosts: localhost
+  connection: local
+  tasks:
+    - name: Simulate clearing the cache
+      shell: >
+        echo "$(date): Clearing chache to free space..." >> /app/logs/ansible_actions.log

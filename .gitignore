@@ -1,0 +1,5 @@
+﻿logs/temp_large_file.txt
+logs/*.log
+__pycache__/
+*.pyc
+.env

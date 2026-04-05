@@ -1,0 +1,11 @@
+- name: Auto-Restart Service
+  hosts: localhost
+  connection: local
+  tasks:
+    - name: Start the service container
+      shell: "docker start nginx_proxy_server"
+      register: docker_output
+
+    - name: Log the action
+      shell: >
+        echo "$(date): Restarting Service..." >> /app/logs/ansible_actions.log

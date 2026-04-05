@@ -1,0 +1,89 @@
+
+version: '3.8'
+
+networks:
+  monitoring_network:
+    driver: bridge
+
+services:
+  # 1. Prometheus: المراقب
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus 
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+      - ./prometheus/alert.rules.yml:/etc/prometheus/alert.rules.yml
+      - /etc/localtime:/etc/localtime:ro
+      - /etc/timezone:/etc/timezone:ro
+    ports:
+      - "9090:9090"
+    networks:
+      - monitoring_network
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+
+  # 2. Alertmanager: الموزع
+  alertmanager:
+    image: prom/alertmanager:latest
+    container_name: alertmanager
+    volumes:
+      - ./alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml
+      - /etc/localtime:/etc/localtime:ro
+      - /etc/timezone:/etc/timezone:ro
+    ports:
+      - "9093:9093"
+    networks:
+      - monitoring_network
+
+  # 3. Node Exporter: مصدر البيانات (يجمع بيانات جهازك)
+  node_exporter:
+    image: prom/node-exporter:latest
+    container_name: node_exporter
+#    ports:
+#      - "9100:9100"
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+      - /etc/timezone:/etc/timezone:ro
+      - /:/host:ro # ربط جذر النظام بمجلد اسمه host داخل الحاوية
+    networks:
+      - monitoring_network
+#    command:
+#      - '--path.rootfs=/host'
+#      - '--collector.filesystem.mount-points-exclude=^/(host/)?run/user.*$$'
+  # 4. Webhook (The Brain): نظامك الذكي
+  webhook:
+    build: ./webhook
+    container_name: webhook_app
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./ansible:/app/ansible # ربط ملفات ansible
+      - ./logs:/app/logs       # ربط المجلد لمشاهدة النتائج
+      - /etc/localtime:/etc/localtime:ro
+      - /etc/timezone:/etc/timezone:ro
+      - /var/run/docker.sock:/var/run/docker.sock # إضافة هذا السطر هام جداً
+      - /tmp:/tmp
+    networks:
+      - monitoring_network
+    depends_on:
+      - prometheus
+      - alertmanager
+# 5. Target Service to test ServiceDown
+  nginx_proxy_server:
+    image: nginx:latest
+    container_name: nginx_proxy_server
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf
+      - /etc/localtime:/etc/localtime:ro
+      - /etc/timezone:/etc/timezone:ro
+    networks:
+      - monitoring_network
+  nginx_exporter:                                            # ← أضف هاد الـ service
+    image: nginx/nginx-prometheus-exporter:latest
+    container_name: nginx_exporter
+    command:
+      - '--nginx.scrape-uri=http://nginx_proxy_server:80/stub_status'
+    networks:
+      - monitoring_network
+    depends_on:
+      - nginx_proxy_server

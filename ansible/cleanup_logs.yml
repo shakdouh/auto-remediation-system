@@ -1,0 +1,10 @@
+- name: Disk Space Remediation Play
+  hosts: localhost
+  connection: local
+  tasks:
+    - name: Remove large files from /tmp
+      shell: find /tmp -maxdepth 1 -size +100M -delete
+
+    - name: Log the action
+      shell: >
+        echo "$(date): Removed large files from /tmp" >> /app/logs/ansible_actions.log

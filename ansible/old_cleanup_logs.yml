@@ -1,0 +1,8 @@
+- name: Disk Space Remediation Play
+  hosts: localhost
+  connection: local
+  tasks:
+    - name: Remove the heavy log file
+      file:
+        path: /app/logs/temp_large_file.txt
+        state: absent
