@@ -59,7 +59,7 @@ HTML_TEMPLATE = """
 </head>
 <body>
     <div class="container">
-        <h2>🚀 Context-Aware Remediation History</h2>
+        <h2>Context-Aware Remediation History</h2>
         <table>
             <tr>
                 <th>Time</th>

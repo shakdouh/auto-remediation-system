@@ -6,4 +6,5 @@
       shell: docker update --memory=512m --memory-swap=1g --cpus=1.0 nginx_proxy_server
 
     - name: Log the action
-      shell: echo "$(date): Scaled up nginx_proxy_server resources" >> /app/logs/ansible_actions.log
+      shell: >
+        echo "$(date): Scaled up nginx_proxy_server resources" >> /app/logs/ansible_actions.log

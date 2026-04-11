@@ -1,4 +1,3 @@
-
 version: '3.8'
 
 networks:
@@ -6,10 +5,10 @@ networks:
     driver: bridge
 
 services:
-  # 1. Prometheus: المراقب
+  # 1. Prometheus: The Monitor
   prometheus:
     image: prom/prometheus:latest
-    container_name: prometheus 
+    container_name: prometheus
     volumes:
       - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
       - ./prometheus/alert.rules.yml:/etc/prometheus/alert.rules.yml
@@ -22,7 +21,7 @@ services:
     command:
       - '--config.file=/etc/prometheus/prometheus.yml'
 
-  # 2. Alertmanager: الموزع
+  # 2. Alertmanager: The Dispatcher
   alertmanager:
     image: prom/alertmanager:latest
     container_name: alertmanager
@@ -35,40 +34,54 @@ services:
     networks:
       - monitoring_network
 
-  # 3. Node Exporter: مصدر البيانات (يجمع بيانات جهازك)
+  # 3. Grafana: The Visualizer (Added for Observability)
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin # Default password
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - /etc/localtime:/etc/localtime:ro
+      - /etc/timezone:/etc/timezone:ro
+    networks:
+      - monitoring_network
+    depends_on:
+      - prometheus
+
+  # 4. Node Exporter: Data Source (System Metrics)
   node_exporter:
     image: prom/node-exporter:latest
     container_name: node_exporter
-#    ports:
-#      - "9100:9100"
     volumes:
       - /etc/localtime:/etc/localtime:ro
       - /etc/timezone:/etc/timezone:ro
-      - /:/host:ro # ربط جذر النظام بمجلد اسمه host داخل الحاوية
+      - /:/host:ro
     networks:
       - monitoring_network
-#    command:
-#      - '--path.rootfs=/host'
-#      - '--collector.filesystem.mount-points-exclude=^/(host/)?run/user.*$$'
-  # 4. Webhook (The Brain): نظامك الذكي
+
+  # 5. Webhook (The Brain): Your Intelligent Handler
   webhook:
     build: ./webhook
     container_name: webhook_app
     ports:
       - "5000:5000"
     volumes:
-      - ./ansible:/app/ansible # ربط ملفات ansible
-      - ./logs:/app/logs       # ربط المجلد لمشاهدة النتائج
+      - ./ansible:/app/ansible
+      - ./logs:/app/logs
       - /etc/localtime:/etc/localtime:ro
       - /etc/timezone:/etc/timezone:ro
-      - /var/run/docker.sock:/var/run/docker.sock # إضافة هذا السطر هام جداً
+      - /var/run/docker.sock:/var/run/docker.sock
       - /tmp:/tmp
     networks:
       - monitoring_network
     depends_on:
       - prometheus
       - alertmanager
-# 5. Target Service to test ServiceDown
+
+  # 6. Target Service (Nginx)
   nginx_proxy_server:
     image: nginx:latest
     container_name: nginx_proxy_server
@@ -78,7 +91,9 @@ services:
       - /etc/timezone:/etc/timezone:ro
     networks:
       - monitoring_network
-  nginx_exporter:                                            # ← أضف هاد الـ service
+
+  # 7. Nginx Exporter: Service-specific Metrics
+  nginx_exporter:
     image: nginx/nginx-prometheus-exporter:latest
     container_name: nginx_exporter
     command:
@@ -87,3 +102,6 @@ services:
       - monitoring_network
     depends_on:
       - nginx_proxy_server
+
+volumes:
+  grafana_data:
