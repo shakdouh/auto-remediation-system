@@ -5,19 +5,19 @@ import os
 import time
 import logging
 
-# إيقاف سجلات Flask (Werkzeug) ليكون الـ Terminal نظيفاً
+# Disable Flask (Werkzeug) logs to keep the terminal clean
 log = logging.getLogger('werkzeug')
 log.setLevel(logging.ERROR)
 
 app = Flask(__name__)
 
-# قائمة لحفظ سجل العمليات وعرضها في الواجهة
+# List to store and display remediation operation history in the UI
 remediation_history = []
 
 def run_ansible(playbook):
     try:
         playbook_path = f"ansible/{playbook}"
-        # إضافة -q لتشغيل Ansible في الوضع الصامت إذا أردت تقليل السجلات أكثر
+        # Optional: Add '-q' flag to run Ansible in quiet mode if you want to reduce logging further
         subprocess.run(["ansible-playbook", "-i", "ansible/hosts", playbook_path], check=True)
         return "Success"
     except Exception as e:
@@ -38,7 +38,7 @@ def decide_action(alert_name, environment, severity, is_work_hour):
             return "notify_admin.yml"
     return "notify_admin.yml"
 
-# واجهة الويب المحدثة (تم حذف سطر الحالة)
+# Web Interface UI Template
 HTML_TEMPLATE = """
 <!DOCTYPE html>
 <html>
@@ -104,7 +104,7 @@ def webhook():
 
             action_playbook = decide_action(a_name, env, sev, is_work_hour)
             
-            # طباعة معلومات القرار فقط في اللوغات
+            # Print decision metrics directly to stdout logs
             print(f"[{now.strftime('%H:%M:%S')}] Received: {a_name} | Action: {action_playbook}")
             
             status = run_ansible(action_playbook)

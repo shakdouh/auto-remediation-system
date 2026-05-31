@@ -17,10 +17,12 @@ scrape_configs:
 
   - job_name: 'node_exporter'
     static_configs:
-      - targets: ['node_exporter:9100'] # تأكد أن الـ node_exporter يعمل في الشبكة
+      - targets: ['node_exporter:9100'] # Ensure node_exporter is running within the network
+
   - job_name: 'nginx_exporter'
     static_configs:
-      - targets: ['nginx_exporter:9113'] # اسم الحاوية والبورت الخاص بها
-  - job_name: 'nginx_proxy_server'          # ← job جديد يراقب nginx مباشرة
+      - targets: ['nginx_exporter:9113'] # Container name and its corresponding port
+
+  - job_name: 'nginx_proxy_server'          # New job monitoring Nginx directly
     static_configs:
       - targets: ['nginx_proxy_server:80']

@@ -1,8 +1,7 @@
-
 groups:
   - name: auto_remediation_rules
     rules:
-      # 1. استهلاك المعالج (CPU)
+      # 1. CPU Usage
       - alert: HighCpuUsage
         expr: node_load1 > 0.9
         for: 15s
@@ -11,7 +10,7 @@ groups:
           environment: production
           service: web_server
 
-      # 2. استهلاك الذاكرة (Memory)
+      # 2. Memory Usage
       - alert: HighMemoryUsage
         expr: (node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes) / node_memory_MemTotal_bytes > 0.9
         for: 2m
@@ -20,13 +19,8 @@ groups:
           environment: staging
           service: database
 
-      # 3. امتلاء القرص الصلب (Disk)
+      # 3. Disk Space Usage
       - alert: DiskSpaceLow
-#        expr: (node_filesystem_avail_bytes{mountpoint="/host"} / node_filesystem_size_bytes{mountpoint="/host"}) * 100 < 90
-        # يقدح التنبيه إذا قلت المساحة عن 985 جيجابايت
-        # 985GB * 1024 * 1024 * 1024 = 1057641234432 bytes
-#        expr: node_filesystem_avail_bytes{mountpoint="/host"} < 985000000000
-#        expr: node_filesystem_free_bytes / node_filesystem_size_bytes * 100 < 99
         expr: (node_filesystem_avail_bytes{mountpoint="/host"} / node_filesystem_size_bytes{mountpoint="/host"}) * 100 < 93.9
         for: 15s
         labels:
@@ -37,24 +31,15 @@ groups:
           summary: "Low disk space on host (less than 10%)"
           description: "Host storage is almost full. Remediation system will trigger cleanup_logs.yml."
 
-      # 4. توقف خدمة Nginx
-#      - alert: ServiceDown
-#        expr: node_systemd_unit_state{name="nginx.service", state="active"} == 0
-#        for: 30s
-#        labels:
-#          severity: critical
-#          environment: production
-#          service: nginx
+      # 4. Service Down
       - alert: ServiceDown
-#        expr: up{job="nginx_proxy_server"} == 0
         expr: nginx_up{job="nginx_exporter"} == 0
-#        expr: nginx_up{job="nginx_proxy_server"} == 0
-#        expr: up == 0
         for: 30s
         labels:
           severity: critical
           environment: production
-      # 5. ارتفاع حرارة النظام (مثلاً) أو ضغط عالي في الطلبات
+
+      # 5. Unusual Traffic Volume
       - alert: UnusualTraffic
         expr: rate(http_requests_total[5m]) > 100
         for: 1m

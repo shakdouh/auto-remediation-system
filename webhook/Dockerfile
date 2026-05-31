@@ -1,6 +1,6 @@
 FROM python:3.9-slim
 
-# تثبيت Ansible ومتطلبات النظام
+# Install Ansible, Docker CLI, and system dependencies
 RUN apt-get update && apt-get install -y \
     docker.io \
     ansible \
@@ -9,14 +9,11 @@ RUN apt-get update && apt-get install -y \
 
 WORKDIR /app
 
-# تثبيت مكتبات Python
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# نسخ الكود والملفات
 COPY . .
 
-# فتح المنفذ
 EXPOSE 5000
 
 CMD ["python", "app.py"]
